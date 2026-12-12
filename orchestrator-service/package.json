@@ -1,0 +1,15 @@
+{
+  "name": "orchestrator-service",
+  "version": "1.0.0",
+  "description": "Microservicio orquestador del flujo de predicción",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}

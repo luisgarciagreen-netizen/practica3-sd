@@ -1,0 +1,15 @@
+{
+  "name": "acquisition-service",
+  "version": "1.0.0",
+  "description": "Microservicio de adquisición de datos de consumo desde KUNNA",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.2"
+  }
+}
