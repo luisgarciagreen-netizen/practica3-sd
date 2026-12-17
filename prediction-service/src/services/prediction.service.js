@@ -1,24 +1,22 @@
-// Servicio: la lógica de inteligencia artificial.
-// No sabe nada de HTTP (no usa req ni res).
 const ort = require('onnxruntime-node');
 const path = require('path');
 const fs = require('fs');
 
 const MODEL_VERSION = 'v1.0';
 
-// Rutas de los archivos exportados desde Kaggle
+// Archivos del modelo
 const modelPath = path.join(__dirname, '../../modelo/modelo.onnx');
 const normPath = path.join(__dirname, '../../modelo/normalizacion.json');
 
-// Parámetros de normalización del entrenamiento (medias y desviaciones)
+// Medias y desviaciones del entrenamiento
 const norm = JSON.parse(fs.readFileSync(normPath, 'utf8'));
 
-let session = null; // sesión de ONNX Runtime (el modelo cargado en memoria)
+let session = null;
 
-// Cargar el modelo UNA sola vez, al arrancar
+// Cargar el modelo una sola vez
 async function initModel() {
     session = await ort.InferenceSession.create(modelPath);
-    console.log('Modelo ONNX cargado correctamente');
+    console.log('Modelo ONNX cargado');
 }
 
 function isReady() {
@@ -30,32 +28,31 @@ function getFeatures() {
 }
 
 async function predict(features) {
-    // Si el modelo no está cargado -> 503
+    // Modelo no cargado
     if (!isReady()) {
         const error = new Error('Model is not ready');
         error.status = 503;
         throw error;
     }
 
-    // 1. Validar: array de 7 números finitos -> si no, 400
+    // Validar: 7 numeros
     if (!Array.isArray(features) ||
         features.length !== norm.mean.length ||
         !features.every(v => typeof v === 'number' && Number.isFinite(v))) {
-        const error = new Error(`Se esperan ${norm.mean.length} valores numéricos`);
+        const error = new Error(`Se esperan ${norm.mean.length} valores numericos`);
         error.status = 400;
         throw error;
     }
 
-    // 2. Normalizar con los parámetros del entrenamiento: (x - media) / desviación
+    // Normalizar
     const datos = features.map((valor, i) => (valor - norm.mean[i]) / norm.scale[i]);
 
-    // 3. Construir el tensor de entrada: 1 fila x 7 columnas
+    // Tensor 1x7
     const tensor = new ort.Tensor('float32', Float32Array.from(datos), [1, datos.length]);
 
-    // 4. Ejecutar la inferencia
+    // Ejecutar el modelo
     const resultado = await session.run({ [session.inputNames[0]]: tensor });
 
-    // Devolver el consumo predicho
     return resultado[session.outputNames[0]].data[0];
 }
 

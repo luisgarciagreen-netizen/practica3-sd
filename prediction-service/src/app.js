@@ -1,13 +1,12 @@
-// Configuración de Express: middleware y rutas
 const express = require('express');
 const predictionRoutes = require('./routes/prediction.routes');
 
 const app = express();
 
-// Middleware para interpretar peticiones JSON
+// Leer JSON del body
 app.use(express.json());
 
-// Registrar rutas
+// Rutas
 app.use('/', predictionRoutes);
 
 module.exports = app;

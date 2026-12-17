@@ -3,10 +3,10 @@ const acquisitionRoutes = require('./routes/acquisition.routes');
 
 const app = express();
 
-// Middleware para interpretar peticiones JSON
+// Leer JSON del body
 app.use(express.json());
 
-// Registrar rutas
+// Rutas
 app.use('/', acquisitionRoutes);
 
 module.exports = app;

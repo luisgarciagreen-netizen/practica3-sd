@@ -1,5 +1,3 @@
-// Controlador: recibe la petición del frontend, llama al servicio
-// de orquestación y traduce los errores a códigos HTTP.
 const orchestratorService = require('../services/orchestrator.service');
 
 function health(req, res) {
@@ -11,17 +9,16 @@ async function createExecution(req, res) {
         const resultado = await orchestratorService.runExecution();
         res.status(200).json(resultado);
     } catch (error) {
-        console.error('Error en la ejecución:', error.message);
+        console.error('Error en la ejecucion:', error.message);
 
-        // Un servicio ha tardado demasiado -> 504
+        // Un servicio tarda demasiado
         if (error.name === 'TimeoutError') {
-            return res.status(504).json({ error: 'Gateway Timeout: un servicio ha tardado demasiado' });
+            return res.status(504).json({ error: 'Gateway Timeout' });
         }
-        // Un servicio ha respondido con error o no se ha podido conectar -> 502
+        // Un servicio falla o no responde
         if (error.code === 'BAD_GATEWAY' || error.cause) {
             return res.status(502).json({ error: 'Bad Gateway: ' + error.message });
         }
-        // Error inesperado en el propio orquestador -> 500
         res.status(500).json({ error: 'Internal server error' });
     }
 }

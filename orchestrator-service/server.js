@@ -1,4 +1,3 @@
-// Punto de entrada: carga la configuración y arranca el servidor HTTP
 require('dotenv').config();
 const app = require('./src/app');
 

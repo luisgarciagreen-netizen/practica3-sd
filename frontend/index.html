@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Energy Prediction</title>
 
-  <!-- Bootstrap 5 (solo estilos) e iconos, desde CDN -->
+  <!-- Bootstrap e iconos -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
         rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
@@ -66,7 +66,7 @@
               <span id="mensaje-error"></span>
             </div>
 
-            <!-- Resultado de la predicción -->
+            <!-- Resultado -->
             <div id="estado-resultado" class="d-none">
               <p class="text-uppercase small fw-semibold text-body-secondary mb-2">Consumo predicho</p>
               <p class="valor-prediccion text-primary mb-1"><span id="valor"></span> <small class="fs-4">kWh</small></p>
@@ -90,18 +90,18 @@
   </main>
 
   <script>
-    // La interfaz solo habla con el orquestador, nunca con los otros microservicios
+    // Solo se habla con el orquestador
     const ORCHESTRATOR_URL = 'http://localhost:8080/executions';
 
     const $ = (id) => document.getElementById(id);
 
-    // Muestra uno de los tres estados: inicial, error o resultado
+    // Estado visible: inicial, error o resultado
     function mostrar(estado) {
       ['estado-inicial', 'estado-error', 'estado-resultado'].forEach(id =>
         $(id).classList.toggle('d-none', id !== estado));
     }
 
-    // Activa o desactiva el indicador de carga y el botón
+    // Indicador de carga
     function cargando(activo) {
       $('boton').disabled = activo;
       $('boton-texto').classList.toggle('d-none', activo);
@@ -111,16 +111,16 @@
     async function predict() {
       cargando(true);
       try {
-        // Petición al orquestador: POST /executions
+        // POST /executions
         const response = await fetch(ORCHESTRATOR_URL, { method: 'POST' });
         const data = await response.json().catch(() => ({}));
 
-        // Errores HTTP (502, 504, 500...)
+        // Errores HTTP
         if (!response.ok) {
           throw new Error(`El servidor ha respondido con un error (${response.status}). ${data.error || ''}`);
         }
 
-        // Pintar el resultado
+        // Mostrar resultado
         $('valor').textContent = Number(data.prediction).toFixed(2);
         $('fecha').textContent = new Date(data.timestamp).toLocaleString();
         $('dataId').textContent = data.dataId;
@@ -128,7 +128,7 @@
         mostrar('estado-resultado');
 
       } catch (error) {
-        // Error de comunicación (orquestador apagado, CORS...) o error HTTP
+        // Error de conexion o HTTP
         $('mensaje-error').textContent = error instanceof TypeError
           ? 'No se ha podido conectar con el orquestador. Comprueba que los servicios están en marcha.'
           : error.message;
