@@ -1,7 +1,7 @@
 {
   "name": "prediction-service",
   "version": "1.0.0",
-  "description": "Microservicio de predicción de consumo eléctrico con un modelo ONNX",
+  "description": "Microservicio de prediccion de consumo electrico con un modelo ONNX",
   "main": "server.js",
   "type": "commonjs",
   "scripts": {
